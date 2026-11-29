@@ -3,16 +3,28 @@ import 'dart:convert';
 import 'dart:js_interop';
 import 'dart:js_interop_unsafe';
 
+import 'package:flutter/foundation.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_web_plugins/flutter_web_plugins.dart';
 import 'package:tesseract_ocr/src/web_helper.dart';
 
 class TesseractOcrWeb {
+  // To pin another version or self-host, include tesseract.min.js in
+  // web/index.html before flutter_bootstrap.js; the CDN is only used when
+  // window.Tesseract is not already present.
   static const String tesseractJsVersion = '6.0.1';
   static const String tesseractJsCdnUrl =
       'https://cdn.jsdelivr.net/npm/tesseract.js@$tesseractJsVersion/dist/tesseract.min.js';
 
   static Completer<void>? _scriptLoadCompleter;
+
+  @visibleForTesting
+  static String? debugScriptUrlOverride;
+
+  @visibleForTesting
+  static void debugResetScriptLoader() {
+    _scriptLoadCompleter = null;
+  }
 
   static void registerWith(Registrar registrar) {
     final channel = MethodChannel(
@@ -87,9 +99,7 @@ class TesseractOcrWeb {
         rawOptions is Map ? Map<String, dynamic>.from(rawOptions) : null;
 
     final rawTessData = params['tessData']?.toString().trim();
-    if (rawTessData == null || rawTessData.isEmpty) {
-      await _verifyBundledTrainedData(language);
-    }
+    await _verifyBundledTrainedData(language);
 
     final langPath = TesseractWebHelper.resolveLangPath(
       baseUri: Uri.base,
@@ -217,9 +227,7 @@ class TesseractOcrWeb {
     final language = rawLanguage.isEmpty ? 'osd' : rawLanguage;
 
     final rawTessData = params['tessData']?.toString().trim();
-    if (rawTessData == null || rawTessData.isEmpty) {
-      await _verifyBundledTrainedData(language);
-    }
+    await _verifyBundledTrainedData(language);
 
     final rawOptions = params['options'];
     final options =
@@ -345,7 +353,7 @@ class TesseractOcrWeb {
       throw PlatformException(
         code: 'TESSDATA_NOT_FOUND',
         message:
-            'Could not load assets/tessdata_config.json ($error). Ensure tessdata assets are declared in pubspec.yaml or pass OCRConfig(tessDataPath: ...).',
+            'Could not load assets/tessdata_config.json ($error). Ensure the requested traineddata files are listed there and declared in pubspec.yaml.',
       );
     }
   }
@@ -408,13 +416,15 @@ class TesseractOcrWeb {
     final completer = Completer<void>();
     _scriptLoadCompleter = completer;
 
+    final String scriptUrl = debugScriptUrlOverride ?? tesseractJsCdnUrl;
     final doc = globalContext['document'] as JSObject;
     final script = doc.callMethod<JSObject>(
       'createElement'.toJS,
       'script'.toJS,
     );
-    script.setProperty('src'.toJS, tesseractJsCdnUrl.toJS);
+    script.setProperty('src'.toJS, scriptUrl.toJS);
     script.setProperty('async'.toJS, true.toJS);
+    script.setProperty('data-tesseract-ocr-loader'.toJS, true.toJS);
     script.setProperty(
       'onload'.toJS,
       ((JSAny? _) {
@@ -427,12 +437,14 @@ class TesseractOcrWeb {
       'onerror'.toJS,
       ((JSAny? _) {
         _scriptLoadCompleter = null;
+        // A failed tag must not accumulate when the caller retries.
+        script.callMethod<JSAny?>('remove'.toJS);
         if (!completer.isCompleted) {
           completer.completeError(
             PlatformException(
               code: 'TESSERACT_JS_LOAD_FAILED',
               message:
-                  'Failed to load tesseract.js from $tesseractJsCdnUrl. For offline or strict CSP environments, include tesseract.min.js via a <script> tag in web/index.html.',
+                  'Failed to load tesseract.js from $scriptUrl. For offline or strict CSP environments, include tesseract.min.js via a <script> tag in web/index.html.',
             ),
           );
         }
