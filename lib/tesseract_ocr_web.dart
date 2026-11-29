@@ -99,7 +99,12 @@ class TesseractOcrWeb {
         rawOptions is Map ? Map<String, dynamic>.from(rawOptions) : null;
 
     final rawTessData = params['tessData']?.toString().trim();
-    await _verifyBundledTrainedData(language);
+    // A custom tessData override means the traineddata lives at that URL, not
+    // in the bundle — verifying the bundled config there would wrongly reject
+    // a self-hosted langPath (the documented tessDataPath flow).
+    if (rawTessData == null || rawTessData.isEmpty) {
+      await _verifyBundledTrainedData(language);
+    }
 
     final langPath = TesseractWebHelper.resolveLangPath(
       baseUri: Uri.base,
@@ -227,7 +232,11 @@ class TesseractOcrWeb {
     final language = rawLanguage.isEmpty ? 'osd' : rawLanguage;
 
     final rawTessData = params['tessData']?.toString().trim();
-    await _verifyBundledTrainedData(language);
+    // Same override guard as the OCR path: a custom tessData URL carries its
+    // own traineddata, so the bundled config must not gate it.
+    if (rawTessData == null || rawTessData.isEmpty) {
+      await _verifyBundledTrainedData(language);
+    }
 
     final rawOptions = params['options'];
     final options =
@@ -424,7 +433,13 @@ class TesseractOcrWeb {
     );
     script.setProperty('src'.toJS, scriptUrl.toJS);
     script.setProperty('async'.toJS, true.toJS);
-    script.setProperty('data-tesseract-ocr-loader'.toJS, true.toJS);
+    // A content attribute (not a JS expando) so `script[data-tesseract-ocr-loader]`
+    // selectors match and the cleanup regression test is meaningful.
+    script.callMethod<JSAny?>(
+      'setAttribute'.toJS,
+      'data-tesseract-ocr-loader'.toJS,
+      ''.toJS,
+    );
     script.setProperty(
       'onload'.toJS,
       ((JSAny? _) {

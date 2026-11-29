@@ -70,10 +70,13 @@ void main() {
   );
 
   testWidgets(
-    'extractText rejects missing traineddata with a custom tessDataPath',
+    'extractText skips bundled verification with a custom tessDataPath',
     (_) async {
       expect(kIsWeb, isTrue);
 
+      // A custom tessData override carries its own traineddata, so the bundled
+      // config must not gate it: an unbundled language must NOT raise
+      // TESSDATA_NOT_FOUND. The load fails later (unreachable URL) instead.
       final TesseractOcrWeb plugin = TesseractOcrWeb();
       await expectLater(
         () => plugin.handleMethodCall(
@@ -88,11 +91,10 @@ void main() {
           isA<PlatformException>().having(
             (PlatformException error) => error.code,
             'code',
-            'TESSDATA_NOT_FOUND',
+            isNot('TESSDATA_NOT_FOUND'),
           ),
         ),
       );
-      expect(_loaderScriptCount, 0);
     },
   );
 
