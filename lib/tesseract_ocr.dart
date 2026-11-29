@@ -117,6 +117,7 @@ class TesseractOcr {
     }
 
     if (_isWeb) {
+      // Web has no Vision backend, so OCREngine.defaultEngine maps to Tesseract.
       if (actualConfig.engine == OCREngine.vision) {
         throw UnsupportedError(
           'OCREngine.vision is only supported on iOS. '
