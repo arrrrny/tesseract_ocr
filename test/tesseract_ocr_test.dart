@@ -88,7 +88,8 @@ void main() {
     );
   });
 
-  test('pubspec.yaml does not claim a shared-Darwin source without a darwin/ dir',
+  test(
+      'pubspec.yaml does not claim a shared-Darwin source without a darwin/ dir',
       () async {
     // Flutter resolves a `sharedDarwinSource: true` platform to
     // `<plugin>/darwin/<name>.podspec` and `<plugin>/darwin/<name>/Package.swift`
@@ -121,6 +122,15 @@ void main() {
         packageSwift,
         contains(
             '.product(name: "SwiftyTesseract", package: "SwiftyTesseract")'));
+  });
+
+  test('Package.swift ends with a trailing newline', () async {
+    final packageSwift = await File('Package.swift').readAsString();
+    expect(
+      packageSwift,
+      endsWith('\n'),
+      reason: 'Package.swift must end with a newline (PR #48 review finding)',
+    );
   });
 
   test(
