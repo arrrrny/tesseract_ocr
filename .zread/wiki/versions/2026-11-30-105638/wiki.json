@@ -1,0 +1,86 @@
+{
+  "id": "2026-11-30-105638",
+  "generated_at": "2026-11-30T07:56:38.14092Z",
+  "language": "en",
+  "pages": [
+    {
+      "slug": "1-architectural-overview-federated-plugin-design-and-method-channel-contract",
+      "title": "Architectural Overview: Federated Plugin Design and Method Channel Contract",
+      "file": "1-architectural-overview-federated-plugin-design-and-method-channel-contract.md",
+      "section": "Deep Dive",
+      "level": "Intermediate"
+    },
+    {
+      "slug": "2-recognition-pipeline-and-engine-selection-tesseractocr-and-ocrconfig",
+      "title": "Recognition Pipeline and Engine Selection (`TesseractOcr` \u0026 `OCRConfig`)",
+      "file": "2-recognition-pipeline-and-engine-selection-tesseractocr-and-ocrconfig.md",
+      "section": "Deep Dive",
+      "group": "Dart API Layer and Language Asset Lifecycle",
+      "level": "Intermediate"
+    },
+    {
+      "slug": "3-tuning-engine-parameters-tesseractconfig-pagesegmentationmode-and-ocroptionspec",
+      "title": "Tuning Engine Parameters (`TesseractConfig`, `PageSegmentationMode`, and `OcrOptionSpec`)",
+      "file": "3-tuning-engine-parameters-tesseractconfig-pagesegmentationmode-and-ocroptionspec.md",
+      "section": "Deep Dive",
+      "group": "Dart API Layer and Language Asset Lifecycle",
+      "level": "Intermediate"
+    },
+    {
+      "slug": "4-traineddata-asset-resolution-preflight-validation-and-error-handling",
+      "title": "Traineddata Asset Resolution, Preflight Validation, and Error Handling",
+      "file": "4-traineddata-asset-resolution-preflight-validation-and-error-handling.md",
+      "section": "Deep Dive",
+      "group": "Dart API Layer and Language Asset Lifecycle",
+      "level": "Advanced"
+    },
+    {
+      "slug": "5-web-platform-bridge-and-tesseract-js-worker-lifecycle",
+      "title": "Web Platform Bridge and Tesseract.js Worker Lifecycle",
+      "file": "5-web-platform-bridge-and-tesseract-js-worker-lifecycle.md",
+      "section": "Deep Dive",
+      "group": "Dart API Layer and Language Asset Lifecycle",
+      "level": "Intermediate"
+    },
+    {
+      "slug": "6-apple-platforms-engine-shared-swift-implementation-swiftytesseract-and-vision-threading",
+      "title": "Apple Platforms Engine: Shared Swift Implementation, SwiftyTesseract, and Vision Threading",
+      "file": "6-apple-platforms-engine-shared-swift-implementation-swiftytesseract-and-vision-threading.md",
+      "section": "Deep Dive",
+      "group": "Native Engine Implementations",
+      "level": "Advanced"
+    },
+    {
+      "slug": "7-android-engine-tesseract4android-integration-and-threaded-recognitionrunner",
+      "title": "Android Engine: `Tesseract4Android` Integration and Threaded `RecognitionRunner`",
+      "file": "7-android-engine-tesseract4android-integration-and-threaded-recognitionrunner.md",
+      "section": "Deep Dive",
+      "group": "Native Engine Implementations",
+      "level": "Advanced"
+    },
+    {
+      "slug": "8-linux-and-windows-native-engines-c-cmake-plugins-and-system-tesseract-interop",
+      "title": "Linux and Windows Native Engines: C++ CMake Plugins and System Tesseract Interop",
+      "file": "8-linux-and-windows-native-engines-c-cmake-plugins-and-system-tesseract-interop.md",
+      "section": "Deep Dive",
+      "group": "Native Engine Implementations",
+      "level": "Advanced"
+    },
+    {
+      "slug": "9-unit-source-invariant-and-end-to-end-integration-testing-strategy",
+      "title": "Unit, Source-Invariant, and End-to-End Integration Testing Strategy",
+      "file": "9-unit-source-invariant-and-end-to-end-integration-testing-strategy.md",
+      "section": "Deep Dive",
+      "group": "Quality Assurance, Testing, and Contribution",
+      "level": "Intermediate"
+    },
+    {
+      "slug": "10-error-code-reference-and-cross-platform-troubleshooting-matrix",
+      "title": "Error Code Reference and Cross-Platform Troubleshooting Matrix",
+      "file": "10-error-code-reference-and-cross-platform-troubleshooting-matrix.md",
+      "section": "Deep Dive",
+      "group": "Quality Assurance, Testing, and Contribution",
+      "level": "Beginner"
+    }
+  ]
+}
