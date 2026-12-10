@@ -1,6 +1,11 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
 <plist version="1.0">
+<!--
+  TesseractOCR collects no user data and performs no tracking: recognition runs
+  entirely on-device and the plugin sends nothing to a server. The arrays below
+  are therefore deliberately empty, and NSPrivacyTracking is false.
+-->
 <dict>
 	<key>NSPrivacyTrackingDomains</key>
 	<array/>
