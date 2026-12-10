@@ -217,12 +217,17 @@ void main() {
       expect(manifest, contains('<key>NSPrivacyTracking</key>'));
       expect(manifest, contains('<key>NSPrivacyCollectedDataTypes</key>'));
       expect(manifest, contains('<key>NSPrivacyTrackingDomains</key>'));
-      expect(
-        RegExp(r'<array\s*/>').allMatches(manifest).length,
-        greaterThanOrEqualTo(2),
-        reason: 'both the collected-data and tracking-domain arrays must stay '
-            'empty while the plugin collects nothing',
-      );
+      for (final String key in <String>[
+        'NSPrivacyCollectedDataTypes',
+        'NSPrivacyTrackingDomains',
+      ]) {
+        expect(
+          RegExp('<key>$key</key>\\s*<array\\s*/>').hasMatch(manifest),
+          isTrue,
+          reason: '$key must stay an empty array while the plugin collects '
+              'nothing',
+        );
+      }
       expect(
         RegExp(r'<key>NSPrivacyTracking</key>\s*<false\s*/>')
             .hasMatch(manifest),
