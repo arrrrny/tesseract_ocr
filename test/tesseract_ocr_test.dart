@@ -194,6 +194,48 @@ void main() {
     test('pixReadMem receives an explicitly-bound UnsafePointer<UInt8>', () {
       expect(swiftSource, contains('assumingMemoryBound(to: UInt8.self)'));
     });
+
+    test('arms the 30-second watchdog and cancels it once recognition returns',
+        () {
+      // A hung decode must answer OCR_TIMEOUT instead of parking the caller's
+      // future forever, and a slow-but-successful call must not be failed by
+      // the watchdog after it returned.
+      expect(
+        swiftSource,
+        contains(
+          'DispatchQueue.main.asyncAfter(deadline: .now() + 30.0, execute: timeoutWorkItem)',
+        ),
+      );
+      expect(swiftSource, contains('code: "OCR_TIMEOUT"'));
+      expect(swiftSource, contains('timeoutWorkItem.cancel()'));
+    });
+
+    test('answers the caller at most once when the watchdog and OCR race', () {
+      // The timeout can fire while recognition is still finishing; without
+      // this guard both paths would call `result`, which crashes the app.
+      expect(swiftSource, contains('guard !didComplete else { return }'));
+    });
+
+    test('validates the image path before handing it to the engine', () {
+      // Both the OCR and the OSD entry points read a caller-supplied path.
+      expect(
+        'INVALID_PATH'.allMatches(swiftSource).length,
+        greaterThanOrEqualTo(2),
+      );
+      expect(
+        swiftSource,
+        contains(
+          'let invalidChars = CharacterSet(charactersIn: ";|&\$`\\n\\r")',
+        ),
+      );
+    });
+
+    test('guards the tessdata resolution instead of force-unwrapping it', () {
+      expect(
+        swiftSource,
+        contains('guard let validatedTessData = validateTessData('),
+      );
+    });
   });
 
   test('extractText throws ArgumentError on IO when image file is missing',

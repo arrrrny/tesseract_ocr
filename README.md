@@ -354,6 +354,27 @@ macOS support runs the **same in-process Tesseract engine as iOS** (SwiftyTesser
    ```
    (This is already configured in `example/macos/Runner/`.)
 
+### Troubleshooting & Production Notes
+
+**Common errors**
+
+- `tessdata-config-invalid`, `tessdata-asset-invalid`, `tessdata-path-invalid` — the tessdata set is missing, incomplete or holds an empty file. The rules are the same as on iOS; see [Common Issues and Solutions](#common-issues-and-solutions) for the exact fix of each code.
+- `TESSDATA_NOT_FOUND` at runtime usually means the requested `language` was never bundled: every part of a multi-language request (`eng+deu`) needs its own `.traineddata` in `assets/tessdata/` and an entry in `assets/tessdata_config.json`.
+- File-permission failures (a denied read of the image or of the tessdata directory) mean the App Sandbox entitlements above are still enabled. The engine runs in-process, but it reads the image you point it at and the tessdata directory, so the sandbox has to stay off for macOS.
+- `library not loaded: @rpath/libtesseract.framework/...` means `libtesseract.xcframework` was not dropped next to `ios/libtesseract.podspec` (step 2 above).
+- `UNSUPPORTED_ENGINE` for `OCREngine.vision` is by design: Apple Vision is iOS-only, so macOS answers the error instead of silently running another engine.
+
+**Performance**
+
+Tesseract is CPU-bound. Each recognition is dispatched off the platform thread onto its own serial queue, so concurrent calls do not block the UI, but they compete for CPU rather than getting faster. Very large images are the usual slow case: downscale before recognition, avoid re-encoding the same image per call, and keep in mind that hOCR output costs more than plain text. The 30-second watchdog answers `OCR_TIMEOUT` (or `OSD_TIMEOUT`) instead of leaving a hung decode unresolved.
+
+**Production checklist**
+
+- [ ] App Sandbox disabled in both `DebugProfile.entitlements` and `Release.entitlements`
+- [ ] `libtesseract.xcframework` present in the checkout (it is not shipped through pub.dev or CocoaPods)
+- [ ] `assets/tessdata_config.json` and every `.traineddata` it lists declared under `flutter: assets:`
+- [ ] A release build (`flutter run --release -d macos`) exercised end to end, since release builds only carry assets declared in `pubspec.yaml`
+
 ## Linux Setup & Prerequisites
 
 Linux support uses the **system Tesseract library** installed via your distribution's package manager.

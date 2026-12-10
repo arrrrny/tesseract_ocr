@@ -34,7 +34,8 @@ void main() {
   bool isVisionGuard(String? condition) {
     if (condition == null) return false;
     final String compact = condition.replaceAll(RegExp(r'\s+'), '');
-    return compact.contains('canImport(UIKit)') || compact.contains('!os(macOS)');
+    return compact.contains('canImport(UIKit)') ||
+        compact.contains('!os(macOS)');
   }
 
   /// The conditional-directive stack in effect at line [target] of [lines],
@@ -43,8 +44,9 @@ void main() {
   List<String?> guardsAt(List<String> lines, int target) {
     final List<String?> stack = <String?>[];
     for (var index = 0; index <= target && index < lines.length; index++) {
-      final RegExpMatch? directive = RegExp(r'^#(if|elseif|else|endif)\b\s*(.*)$')
-          .firstMatch(lines[index].trim());
+      final RegExpMatch? directive =
+          RegExp(r'^#(if|elseif|else|endif)\b\s*(.*)$')
+              .firstMatch(lines[index].trim());
       if (directive == null) continue;
       final String? kind = directive.group(1);
       final String? condition = directive.group(2)?.trim();
@@ -92,7 +94,8 @@ void main() {
         matches(RegExp(r"""s\.source_files\s*=\s*'Classes/\*\.\{h,m,mm\}'""")),
       );
       expect(podspec, contains("s.public_header_files = 'Classes/**/*.h'"));
-      expect(File('$root/macos/Classes/TesseractOcrPlugin.h').existsSync(), isTrue);
+      expect(File('$root/macos/Classes/TesseractOcrPlugin.h').existsSync(),
+          isTrue);
     });
   });
 
@@ -101,7 +104,8 @@ void main() {
       final String header = read('macos/Classes/TesseractOcrPlugin.h');
       final String shim = read('macos/Classes/TesseractOcrPlugin.m');
       expect(header, contains('#import <FlutterMacOS/FlutterMacOS.h>'));
-      expect(header, contains('@interface TesseractOcrPlugin : NSObject<FlutterPlugin>'));
+      expect(header,
+          contains('@interface TesseractOcrPlugin : NSObject<FlutterPlugin>'));
       expect(shim, contains('#import <tesseract_ocr/tesseract_ocr-Swift.h>'));
       expect(
         shim,
@@ -112,7 +116,8 @@ void main() {
     test('the shared source imports the macOS engine module on macOS', () {
       final String source =
           read('Sources/tesseract_ocr/SwiftTesseractOcrPlugin.swift');
-      expect(source, contains('#if canImport(FlutterMacOS)\nimport FlutterMacOS'));
+      expect(
+          source, contains('#if canImport(FlutterMacOS)\nimport FlutterMacOS'));
       // The iOS build of the same file must still import `Flutter`.
       expect(source, contains('#else\nimport Flutter\n#endif'));
     });
@@ -165,8 +170,7 @@ void main() {
       final List<File> sources = Directory('$root/macos')
           .listSync(recursive: true)
           .whereType<File>()
-          .where((File file) =>
-              sourceExtensions.any(file.path.endsWith))
+          .where((File file) => sourceExtensions.any(file.path.endsWith))
           .toList();
       expect(sources, isNotEmpty,
           reason: 'the macOS plugin directory must still hold source files');
@@ -175,7 +179,8 @@ void main() {
         expect(
           file.readAsStringSync(),
           isNot(contains('Process()')),
-          reason: '${file.path} must not drive the command-line tesseract: macOS '
+          reason:
+              '${file.path} must not drive the command-line tesseract: macOS '
               'runs the shared in-process engine',
         );
       }
@@ -187,18 +192,41 @@ void main() {
           '$root/macos/tesseract_ocr/Sources/tesseract_ocr/TesseractOcrPlugin.swift',
         ).existsSync(),
         isFalse,
-        reason: 'the Process-based macOS plugin was replaced by the shared source',
+        reason:
+            'the Process-based macOS plugin was replaced by the shared source',
       );
       expect(
         File('$root/macos/tesseract_ocr/Package.swift').existsSync(),
         isFalse,
-        reason: 'SwiftPM cannot compile a target whose sources live outside the '
+        reason:
+            'SwiftPM cannot compile a target whose sources live outside the '
             'package root, so macOS shares the source through its podspec',
       );
       expect(
         File('$root/macos/Resources/PrivacyInfo.xcprivacy').existsSync(),
         isTrue,
         reason: 'the macOS pod still bundles its privacy manifest',
+      );
+    });
+
+    test('the privacy manifest declares no collected data and no tracking', () {
+      final String manifest = read('macos/Resources/PrivacyInfo.xcprivacy');
+      // The plugin recognizes text entirely on-device: a future change that
+      // starts collecting data or tracking has to update this manifest (and
+      // the docs) in the same change, and fails here until it does.
+      expect(manifest, contains('<key>NSPrivacyTracking</key>'));
+      expect(manifest, contains('<key>NSPrivacyCollectedDataTypes</key>'));
+      expect(manifest, contains('<key>NSPrivacyTrackingDomains</key>'));
+      expect(
+        RegExp(r'<array\s*/>').allMatches(manifest).length,
+        greaterThanOrEqualTo(2),
+        reason: 'both the collected-data and tracking-domain arrays must stay '
+            'empty while the plugin collects nothing',
+      );
+      expect(
+        RegExp(r'<key>NSPrivacyTracking</key>\s*<false\s*/>')
+            .hasMatch(manifest),
+        isTrue,
       );
     });
   });
