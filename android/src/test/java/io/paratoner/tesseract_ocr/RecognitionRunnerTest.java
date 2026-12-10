@@ -30,7 +30,7 @@ public class RecognitionRunnerTest {
 
     private static final String TESS_DATA = "/data/data/app/files/tessdata";
     private static final String IMAGE = "/data/data/app/cache/scan.png";
-    private static final byte[] IMAGE_BYTES = {137, 80, 78, 71, 13};
+    private static final byte[] IMAGE_BYTES = {(byte) 137, 80, 78, 71, 13};
     private static final String LANGUAGE = "eng";
     private static final long TIMEOUT_SECONDS = 5;
 
