@@ -4,8 +4,12 @@ on:
   push:
     branches: [ master, development ]
   pull_request:
+    types: [opened, synchronize, reopened, closed]
     branches: [ master, development ]
 
+concurrency:
+  group: ${{ github.workflow }}-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: true
 jobs:
   # Dart side of the plugin: analyzer + the test suite. The suite also carries the
   # iOS Swift source-invariant tests (tessdata preflight, EngineMode case,
@@ -18,6 +22,7 @@ jobs:
   # which reports as an info-level issue and makes `flutter analyze` exit 1 for
   # the example app — unrelated to this PR. The test step is the hard gate.
   dart:
+    if: github.event.action != 'closed'
     name: dart analyze + test
     runs-on: ubuntu-latest
     steps:
@@ -48,6 +53,7 @@ jobs:
   # So this job asserts the structural properties that keep the source
   # compilable in the host app (where Flutter and the pods really exist).
   ios-source:
+    if: github.event.action != 'closed'
     name: ios source gate
     runs-on: ubuntu-latest
     steps:
