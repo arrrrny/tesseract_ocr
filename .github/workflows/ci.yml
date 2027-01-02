@@ -90,6 +90,7 @@ jobs:
   # android/src/test/java compile and run with a plain JDK and JUnit: no Android
   # SDK, no emulator, and no Gradle wrapper (the repo ships none).
   android-jvm:
+    if: github.event.action != 'closed'
     name: android JVM unit tests
     runs-on: ubuntu-latest
     steps:
